@@ -1,0 +1,63 @@
+name: "nyud2/credibility_weighted"
+classification: True
+multilabel: False
+dataset:
+  name: "nyud2"
+  path: "${data_dir}/nyud2/nyud2_trainvaltest"
+  args: 
+    FINE_SIZE: 224
+    LOAD_SIZE: 256
+  modalities: 2
+  batch_size: ${batch_size}
+  num_classes: 10
+  class_names: [0,1,2,3,4,5,6,7,8,9]
+encoders:
+  image: 
+      type: "ImageEncoder"
+      args:
+        img_embed_pool_type: "avg"
+        num_image_embeds: 3
+        
+  depth: 
+      type: "ImageEncoder"
+      args:
+        img_embed_pool_type: "avg"
+        num_image_embeds: 3
+        
+
+
+predictors:
+  image: 
+      type: "Classifier"
+      args:
+        in_dim: 1536
+        out_dim: ${experiment.dataset.num_classes}
+        n_layers: 0
+        n_hidden: 512
+        
+  depth:
+      type: "Classifier"
+      args:
+        in_dim: 1536
+        out_dim: ${experiment.dataset.num_classes}
+        n_layers: 0
+        n_hidden: 512
+
+
+head:
+  type: "CredibilityWeightedMean"
+  threshold_input: False
+  args: 
+    num_features: 2
+    num_channels: 1
+    depth: 1
+    num_sums: 45
+    num_leaves: 45
+    num_repetitions: 50
+    num_classes: ${experiment.dataset.num_classes}
+    leaf_type: 'Dirichlet' 
+    leaf_kwargs:
+      num_classes: ${experiment.dataset.num_classes}
+    einet_mixture: False
+    layer_type: 'einsum'
+    dropout: 0.2
